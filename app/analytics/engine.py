@@ -81,7 +81,7 @@ class _LatencySeries:
 class _JobTrace:
     """Tracks the timestamps of one job's lifecycle as events arrive."""
 
-    __slots__ = ("created_at", "processing_at", "terminal_at", "type", "terminal_status")
+    __slots__ = ("created_at", "processing_at", "terminal_at", "terminal_status", "type")
 
     def __init__(self) -> None:
         self.created_at: datetime | None = None
