@@ -18,7 +18,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Query, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from app.models import AnalyticsSummary, WorkerOutcome, WorkerStatus
+from app.models import AnalyticsSummary, WorkerStatus
 from app.state import AppState
 
 router = APIRouter()
