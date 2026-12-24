@@ -1,5 +1,7 @@
 # QueueForge — Python Worker & Analytics Service
 
+[![CI](https://github.com/imranfarooq-dev/QueueForgeWorker/actions/workflows/ci.yml/badge.svg)](https://github.com/imranfarooq-dev/QueueForgeWorker/actions/workflows/ci.yml)
+
 A **Python** companion service for the [QueueForge](../queueforge-parent) Spring Boot
 backend. It is the **Worker (Step 3)** the Java README promises — and then some.
 
