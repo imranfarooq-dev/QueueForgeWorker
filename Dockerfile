@@ -26,7 +26,7 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     QFW_HOST=0.0.0.0 \
     QFW_PORT=8000 \
-    QFW_API_BASE_URL=http://app:8080 \
+    QFW_API_BASE_URL=http://api:8080 \
     QFW_REDIS_HOST=redis \
     QFW_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
 

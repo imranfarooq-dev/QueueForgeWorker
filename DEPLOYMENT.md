@@ -46,7 +46,7 @@ The worker exposes its own HTTP surface on **port 8000** (FastAPI): `/health`,
 - **Only the worker publishes a host port** (`${WORKER_PORT:-8000}:8000`). `redis`, `kafka` and `zookeeper` have **no published ports** — they are reachable only from inside the Compose networks, never from the host or the public internet.
 - Kafka advertises `PLAINTEXT://kafka:9092`, so clients inside `backend` connect using the broker's service name.
 - Startup order is enforced with `depends_on: condition: service_healthy`: the worker starts only after `redis` and `kafka` report healthy; `kafka` starts only after `zookeeper` is healthy.
-- The Java **QueueForge API** is not part of this Compose file; the worker reaches it at `QFW_API_BASE_URL` (defaults to `http://app:8080`). Point it at the real API host in your environment. With the API absent, `/health` reports `DEGRADED` but the container stays healthy (the worker and analytics halves run independently).
+- The Java **QueueForge API** is not part of this Compose file; the worker reaches it at `QFW_API_BASE_URL` (defaults to `http://api:8080`). Point it at the real API host in your environment. With the API absent, `/health` reports `DEGRADED` but the container stays healthy (the worker and analytics halves run independently).
 
 ## Configuration
 

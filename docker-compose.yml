@@ -12,7 +12,7 @@ services:
     environment:
       QFW_HOST: 0.0.0.0
       QFW_PORT: "8000"
-      QFW_API_BASE_URL: ${QFW_API_BASE_URL:-http://app:8080}
+      QFW_API_BASE_URL: ${QFW_API_BASE_URL:-http://api:8080}
       QFW_API_TIMEOUT_SECONDS: ${QFW_API_TIMEOUT_SECONDS:-10}
       QFW_REDIS_HOST: redis
       QFW_REDIS_PORT: "6379"
