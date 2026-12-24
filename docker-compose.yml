@@ -1,0 +1,105 @@
+name: queueforge-worker
+
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/imranfarooq-dev/queueforgeworker:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${WORKER_PORT:-8000}:8000"
+    environment:
+      QFW_HOST: 0.0.0.0
+      QFW_PORT: "8000"
+      QFW_API_BASE_URL: ${QFW_API_BASE_URL:-http://app:8080}
+      QFW_API_TIMEOUT_SECONDS: ${QFW_API_TIMEOUT_SECONDS:-10}
+      QFW_REDIS_HOST: redis
+      QFW_REDIS_PORT: "6379"
+      QFW_REDIS_DB: ${QFW_REDIS_DB:-0}
+      QFW_QUEUE_KEY: ${QFW_QUEUE_KEY:-queueforge:jobs}
+      QFW_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      QFW_KAFKA_TOPIC: ${QFW_KAFKA_TOPIC:-queueforge.jobs.events}
+      QFW_KAFKA_GROUP_ID: ${QFW_KAFKA_GROUP_ID:-queueforge-pyworker-analytics}
+      QFW_WORKER_ENABLED: ${QFW_WORKER_ENABLED:-true}
+      QFW_WORKER_CONCURRENCY: ${QFW_WORKER_CONCURRENCY:-4}
+      QFW_ANALYTICS_ENABLED: ${QFW_ANALYTICS_ENABLED:-true}
+      QFW_ANALYTICS_WINDOW_SECONDS: ${QFW_ANALYTICS_WINDOW_SECONDS:-60}
+      QFW_ALERT_FAILURE_RATE: ${QFW_ALERT_FAILURE_RATE:-0.40}
+      QFW_ALERT_QUEUE_DEPTH: ${QFW_ALERT_QUEUE_DEPTH:-100}
+      QFW_LOG_LEVEL: ${QFW_LOG_LEVEL:-INFO}
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - broker
+    healthcheck:
+      test: ["CMD-SHELL", "echo ruok | nc -w 2 localhost 2181 | grep -q imok"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    restart: unless-stopped
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - backend
+      - broker
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+
+networks:
+  backend:
+    driver: bridge
+  broker:
+    driver: bridge
