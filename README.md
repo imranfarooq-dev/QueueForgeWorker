@@ -115,7 +115,7 @@ See [`.env.example`](.env.example) for the full annotated list. The headline kno
 | Variable | Default | Meaning |
 |---|---|---|
 | `QFW_PORT` | `9000` | Port this service listens on |
-| `QFW_API_BASE_URL` | `http://localhost:8080` | Java REST API base |
+| `QFW_API_BASE_URL` | `http://api:8080` | Java REST API base |
 | `QFW_REDIS_HOST` / `QFW_REDIS_PORT` | `localhost` / `6379` | Redis (shared with Java) |
 | `QFW_QUEUE_KEY` | `queueforge:jobs` | Redis list the Java app fills |
 | `QFW_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` | Kafka broker (external listener) |
@@ -262,7 +262,7 @@ A `Dockerfile` is included. To run it alongside the Java stack, add this to the
       kafka:
         condition: service_healthy
     environment:
-      QFW_API_BASE_URL: http://app:8080
+      QFW_API_BASE_URL: http://api:8080
       QFW_REDIS_HOST: redis
       QFW_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:

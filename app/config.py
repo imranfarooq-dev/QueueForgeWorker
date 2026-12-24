@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     port: int = 9000
 
     # ---- QueueForge Java REST API ----
-    api_base_url: str = "http://localhost:8080"
+    api_base_url: str = "http://api:8080"
     api_timeout_seconds: float = 10.0
 
     # ---- Redis ----

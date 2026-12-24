@@ -6,6 +6,7 @@ an endpoint exposed by JobController / AdminController in the Spring Boot app.
 from __future__ import annotations
 
 import httpx
+from typing_extensions import Self
 
 from app.config import Settings
 from app.models import JobResponse, JobStats, JobStatus
@@ -38,7 +39,7 @@ class QueueForgeClient:
         if self._owns_client:
             await self._client.aclose()
 
-    async def __aenter__(self) -> "QueueForgeClient":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *exc) -> None:

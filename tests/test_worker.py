@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 
 import fakeredis.aioredis
-import pytest
 
 from app.clients.redis_client import JobQueue
 from app.models import JobResponse, JobStatus
